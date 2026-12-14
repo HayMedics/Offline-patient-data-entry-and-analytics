@@ -1,0 +1,235 @@
+HAYMEDICS HOSPITAL - PATIENT DATA ENTRY AND ANALYTICS
+Offline edition: one laptop, no internet, no subscription
+
+100% SYNTHETIC TEACHING DATA. Every name, Patient ID, district (LGA) and
+facility is invented. No real person or place. The app says so on every screen.
+
+
+------------------------------------------------------------
+WHAT THIS IS
+------------------------------------------------------------
+Instead of typing messy data into Excel and cleaning it later, clerks type
+each visit into a form that refuses mistakes. The form works out BMI,
+categories, age, visit type and warning flags by itself, saves everything in
+one database file, and a live dashboard shows the results.
+
+The old Excel data (HayMedics_SYNTHETIC_Patient_Data_Messy_1.xlsx) is
+imported automatically the first time the app starts, so the dashboard begins
+with real history. New visits are always added on top. Nothing is overwritten.
+
+
+------------------------------------------------------------
+WHAT YOU NEED
+------------------------------------------------------------
+- A Windows 10 or 11 laptop (this is the "server").
+- Node.js, version 22.16 or newer (the LTS version from https://nodejs.org).
+  It needs internet ONCE to download. After that, no internet at all.
+- For other devices (phones, tablets, other laptops): the same Wi-Fi or
+  router as the laptop. The router does not need data.
+
+
+------------------------------------------------------------
+START IT
+------------------------------------------------------------
+1. Copy the whole "HayMedics Hospital" folder to the laptop (for example to
+   the Desktop).
+2. Double-click START.bat.
+   A black window opens. Keep it open while people use the app.
+   The browser opens at  http://localhost:8090
+3. The FIRST time only, the black window shows:
+     - "Imported 204 Excel rows -> 190 patients, 189 visits"
+     - where the Import Report was saved
+     - the starting sign-ins (below)
+
+Starting sign-ins (change them in Users after the first class):
+   Admin              admin    / HayAdmin@2026
+   Data Manager       manager  / HayManager@2026
+   Data Entry Clerk   clerk    / HayClerk@2026
+   Clinician/Viewer   viewer   / HayViewer@2026
+
+On phones and other devices: look at the black window for a line like
+   On other devices:   http://192.168.0.105:8090
+Type that address (with :8090) into Chrome on the phone. Tip: in Chrome's
+menu choose "Add to Home screen".
+
+To stop: close the black window. To start again: double-click START.bat.
+
+
+------------------------------------------------------------
+WHO CAN DO WHAT
+------------------------------------------------------------
+Admin             Everything, including users, lookup lists, backups, settings.
+Data Manager      Enter visits, edit visits and patient details (every change is
+                  logged with the reason), see dashboard, reports, audit log.
+Data Entry Clerk  Register patients and add visits; sees only their own entries.
+Clinician/Viewer  Dashboard, reports, patient profiles and printing. No changes.
+The server checks the role on every action, so the browser cannot cheat.
+
+
+------------------------------------------------------------
+ENTERING A VISIT (New visit)
+------------------------------------------------------------
+1. Find the patient: type a name or ID (e.g. "Taliun Selvarin", "SY-0078",
+   or just "78"). Small spelling mistakes are fine.
+   - Patient found: their details are filled in and the visit becomes a
+     Follow-up by itself.
+   - Not found: click "Register new patient". The ID (SY-0191, SY-0192...) is
+     given when you save.
+2. Fill the boxes. The unit is written inside each box:
+   weight in kg, height in cm, blood pressure in mmHg, glucose in mmol/L.
+   Dates: type the digits (15031990 becomes 15/03/1990) or use the calendar.
+3. Watch the Live summary on the right: Patient ID, age and age group,
+   BMI and category, BP category, glucose category, diagnosis and facility
+   names, visit type, and coloured clinical flags - all BEFORE saving.
+4. Red message = not allowed (for example weight 300 kg, height typed in
+   metres, diastolic higher than systolic, a future date). Fix it.
+   Amber message = unusual but possible (for example systolic 190). Check the
+   reading, then click "Confirm value".
+5. Save unlocks when everything is valid. Press Enter or click Save.
+
+Keyboard: Tab moves to the next box; blood pressure boxes move on by
+themselves; in the dropdowns type a few letters, arrows to move, Enter to choose.
+Patient search on any page: Ctrl+K or "/".
+
+
+------------------------------------------------------------
+THE DASHBOARD
+------------------------------------------------------------
+Opens on the last 12 months of data (compared with the 12 months before).
+Change the period at the top, or click "Filters" for facility, LGA, sex,
+diagnosis. Click ANY number, bar, slice or tile to see the visits behind it,
+then click a row to open that patient. Every card has Excel and CSV buttons.
+
+ - KPI cards: patients seen, visits (and % change), hypertension prevalence,
+   average BMI, % of visits with complete data
+ - Patient flow: visits by disease category or by facility
+ - BP control in hypertension (or switch to the data-quality score)
+ - BMI categories, facility performance, follow-up due
+ - Latest activity, visits trend with a simple 3-month forecast
+ - Top diagnoses, diagnosis by sex and by age group, visits by LGA,
+   smoking and BP category, new and follow-up visits by month
+
+"Follow-up due" = latest visit had a hypertensive crisis (due at once), or high
+BP or diabetes-range glucose (due 28 days later; change in Settings).
+
+
+------------------------------------------------------------
+REPORTS AND THE IMPORT REPORT
+------------------------------------------------------------
+Reports: Monthly summary, Facility report, Disease burden, Data-quality
+report. Each can be downloaded for Excel or printed.
+
+The Data-quality report shows what the import did, missing values, unknown
+codes, and every place where this system disagrees with Clean_Data (2), with
+the reason. "Import Report (Excel)" downloads the full report. A copy is also
+in the folder  reports\Import Report.xlsx  with these sheets:
+   Summary, All rows, Corrected, Flagged, Rejected, vs Clean_Data (2),
+   Cleaning rules.
+
+Unknown codes (facility F07, diagnoses HTM and DM) were NOT guessed. If F07
+is a real facility, the Admin adds it in Lookup lists and those visits update
+by themselves. If it was a typing error, a Data Manager edits the visit.
+
+
+------------------------------------------------------------
+BACKUPS - PLEASE READ
+------------------------------------------------------------
+- Everything is saved the moment you click Save (one database file:
+  data\haymedics.db). A power cut cannot damage it.
+- A compressed backup is made every 30 minutes (when something changed) and
+  every time the app starts, in  data\backups
+  Kept: everything from the last day, one per day for 30 days, one per month.
+- Admin > Backup & Restore > "Back up now and download" saves a copy anywhere.
+- Once a week, copy the data\backups folder to a flash drive or Google Drive.
+  If the laptop is stolen or breaks, that copy is your data.
+- To restore: Backup & Restore > choose the .db.gz file > type RESTORE.
+  A safety copy of the current data is made first.
+
+
+------------------------------------------------------------
+LOOKING AT THE DATA WITH SQL (for the class)
+------------------------------------------------------------
+Install DB Browser for SQLite (free). Open  data\haymedics.db  with
+"Open Database Read Only", go to "Execute SQL" and paste queries from
+"useful queries.sql" (26 ready-made queries with explanations).
+
+
+------------------------------------------------------------
+WHAT IS IN THIS FOLDER
+------------------------------------------------------------
+START.bat              double-click to run
+READ-ME-FIRST.txt      this guide
+useful queries.sql     SQL for DB Browser for SQLite
+config.json            port (8090) and backup interval (30 minutes)
+server.js              the web server and backups
+api.js                 every action, with the role allowed to use it
+rules.js               ALL cleaning, validation and calculation rules. The same
+                       file runs in the browser (live checks) and on the server
+                       (final check and the Excel import), so they never disagree.
+importer.js            the first-run import of the Excel history
+db.js                  database tables, views, passwords, backups
+search.js              patient search (ID, name, spelling mistakes)
+xlsx.js                makes Excel files (no extra software)
+setup.js               first run: starting users + import
+src\                   the screens, in readable React (JSX)
+public\                what the browser loads (app.js is built from src\;
+                       vendor\ holds React, Chart.js, icons and font)
+seed\                  the teaching Excel file and the same data as JSON
+reports\               Import Report.xlsx
+test\                  automated tests (developer use)
+tools\                 build.sh (rebuilds public\app.js), excel_to_seed.py
+data\                  created on first run: the database and backups
+
+
+------------------------------------------------------------
+HOW IT IS BUILT (decisions, for teaching)
+------------------------------------------------------------
+- Node.js + its built-in SQLite: nothing to install except Node, no
+  database server, one file to back up.
+- WAL mode + synchronous=FULL, and every action runs in one transaction:
+  a save is either complete or not saved at all.
+- Two tables, patients and visits: one person, many visits. The same
+  Patient_ID always means the same person.
+- Typed values AND computed values are stored. Computed values are
+  recalculated automatically if a lookup list or the patient's date of birth
+  changes, so reports are fast and always consistent.
+- Lookup lists live in the database, not in the code. The only fixed numbers
+  are the WHO cut-offs and the Data_Dictionary ranges, kept in rules.js.
+- Fix only what is certain; FLAG everything else. A 468,000 g weight is left
+  blank and flagged, never guessed as 46.8 or 68 kg.
+- BMI category uses the BMI shown to the user (1 decimal), so the screen
+  never shows "25.0 Normal weight".
+- BP Normal/High uses >= 140 or >= 90 as specified (Clean_Data (2) used
+  "above", so readings of exactly 140 or 90 differ; the report explains this).
+- All libraries are stored in the folder: the app works with no internet.
+
+
+------------------------------------------------------------
+TESTED
+------------------------------------------------------------
+Automated (node test/test_all.js): 116 checks - import counts, untouched raw
+rows, cleaning rules at every boundary, computed columns vs Clean_Data (2),
+server-side validation, duplicate and same-day checks, roles, edits and the
+audit log, dashboard and report totals vs plain SQL, search (full ID, partial
+ID, first name, surname, misspelling, same-name patients), backup and restore,
+and speed with 10,000 extra patients (search under 0.1 second, dashboard
+about 0.2 second).
+Browser (test/ui_entry.py): 35 checks of the input form as a clerk and a
+Data Manager. Layout checked at laptop size and phone size (390 px).
+Not tested: a real Windows laptop and a real router (tested on Linux
+with Google Chrome).
+
+
+------------------------------------------------------------
+TROUBLESHOOTING
+------------------------------------------------------------
+"Node.js is not installed" / "too old": install the LTS version from
+  nodejs.org, then START.bat again.
+"Port 8090 is already in use": HayMedics is already open in another black
+  window. Use that one, or change the port in config.json.
+Phone cannot open the page: same Wi-Fi as the laptop? Address typed with
+  http:// and :8090? Windows may ask to allow Node.js through the firewall
+  the first time: click Allow (Private networks).
+Forgot the Admin password: another Admin can reset it in Users. If there is no
+  other Admin, restore a backup from before the change, or start a fresh
+  database by renaming the data folder (the Excel history is imported again).

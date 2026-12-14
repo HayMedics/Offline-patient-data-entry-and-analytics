@@ -1,0 +1,8 @@
+# created when the app runs: the live database and its backups
+data/
+node_modules/
+*.db
+*.db-wal
+*.db-shm
+*.db.gz
+__pycache__/

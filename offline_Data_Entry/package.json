@@ -1,0 +1,13 @@
+{
+  "name": "haymedics-hospital",
+  "version": "1.0.0",
+  "description": "Offline patient data entry and analytics for a fictional hospital (synthetic teaching data)",
+  "private": true,
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning test/test_all.js",
+    "build": "sh tools/build.sh"
+  },
+  "engines": { "node": ">=22.16" },
+  "license": "UNLICENSED"
+}
